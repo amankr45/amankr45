@@ -5,8 +5,7 @@ on:
     - cron: "0 */12 * * *"
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: pacman-contribution-graph
@@ -15,8 +14,15 @@ concurrency:
 jobs:
   generate:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
 
     steps:
+      - name: Checkout Repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
       - name: Generate Pac-Man Graph
         uses: Platane/snk/svg-only@d8f6715049803e982ee5ff501b6b9b7d5deeb09b # v3.5.0
         with:
@@ -25,11 +31,11 @@ jobs:
             dist/pacman-contribution-graph.svg
             dist/pacman-contribution-graph-dark.svg?palette=github-dark
 
-      - name: Upload Pac-Man Graph Artifacts
+      - name: Upload Generated Graphs
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: pacman-contribution-graph
-          path: dist/
+          name: pacman-contribution-graphs
+          path: dist
           if-no-files-found: error
           retention-days: 1
 
@@ -43,10 +49,10 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
-      - name: Download Pac-Man Graph Artifacts
+      - name: Download Generated Graphs
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: pacman-contribution-graph
+          name: pacman-contribution-graphs
           path: dist
 
       - name: Deploy to output branch
